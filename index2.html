@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>もっちカフェ - アイス星の冒険と図鑑</title>
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --card: #fffaf3;
+      --border: #e2d3c0;
+      --text: #5a4636;
+      --sub: #8b735d;
+      --accent: #c98f65;
+      --accent-dark: #a87049;
+      --danger: #c96256;
+    }
+
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(90, 70, 54, 0.12);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .game-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+    }
+
+    .logo-main {
+      font-size: 19px;
+      font-weight: 900;
+      color: #fffaf2;
+      background: linear-gradient(135deg, #d89668 0%, #c0774f 100%);
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 0 #8c4f31;
+      box-shadow: 0 3px 0 #a3613c, 0 4px 10px rgba(90, 70, 54, 0.18);
+      border: 2px solid #fff6e8;
+      transform: rotate(-1.5deg);
+    }
+
+    .logo-sub {
+      font-size: 9px;
+      font-weight: bold;
+      color: var(--sub);
+      letter-spacing: 0.12em;
+      margin-left: 8px;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: #f5ebe0;
+    }
+
+    .modes {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: #f5ebe0;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .stage-pill {
+      background: #fff2d6;
+      border: 1.5px solid #e6c57a;
+      color: #7d5818;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .stat-box {
+      background: #f7efe5;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--sub);
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .balance-wrap {
+      margin-bottom: 8px;
+    }
+
+    .balance-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--sub);
+      margin-bottom: 3px;
+    }
+
+    .balance-bar {
+      position: relative;
+      height: 10px;
+      background: #ede2d4;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .balance-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(90, 70, 54, 0.35);
+      transform: translateX(-50%);
+    }
+
+    .balance-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      background: var(--accent);
+      border-radius: 999px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: background 0.15s;
+    }
+
+    .balance-marker.warn {
+      background: var(--danger);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #fcf7f0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .opening-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: #1b162a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .opening-overlay.hide {
+      display: none;
+    }
+
+    #openingCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cinema-bar-top,
+    .cinema-bar-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: rgba(15, 11, 24, 0.88);
+      z-index: 21;
+      pointer-events: none;
+    }
+    .cinema-bar-top { top: 0; }
+    .cinema-bar-bottom { bottom: 0; }
+
+    .opening-chapter {
+      position: absolute;
+      top: 36px;
+      left: 12px;
+      z-index: 22;
+      background: rgba(255, 250, 243, 0.2);
+      border: 1px solid rgba(255, 250, 243, 0.5);
+      color: #fff8ea;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+    }
+
+    .opening-ui {
+      position: relative;
+      z-index: 22;
+      text-align: center;
+      padding: 0 14px;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .opening-logo {
+      display: inline-block;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fffaf2;
+      background: linear-gradient(135deg, #ff9eb5 0%, #f07b96 100%);
+      padding: 5px 18px;
+      border-radius: 999px;
+      border: 2px solid #fff8ee;
+      text-shadow: 0 2px 0 #b84c68;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .opening-caption {
+      display: inline-block;
+      background: rgba(24, 18, 36, 0.8);
+      color: #fffaf3;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 232, 198, 0.45);
+      min-height: 44px;
+      margin-bottom: 8px;
+      line-height: 1.5;
+      white-space: pre-line;
+      max-width: 340px;
+    }
+
+    .opening-progress {
+      width: 240px;
+      height: 4px;
+      background: rgba(255,255,255,0.22);
+      border-radius: 999px;
+      margin: 0 auto 10px;
+      overflow: hidden;
+    }
+
+    .opening-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9eb5, #ffe082);
+      transition: width 0.1s linear;
+    }
+
+    .opening-btns {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .opening-start-btn {
+      border: none;
+      background: linear-gradient(180deg, #ffabc0 0%, #f0829d 100%);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: bold;
+      padding: 8px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #c75f78;
+    }
+
+    .opening-skip-btn {
+      border: 1.5px solid rgba(255,255,255,0.65);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: bold;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mascot-area {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .speech-bubble {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #decbb6;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(90, 70, 54, 0.08);
+      position: relative;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      bottom: -5px;
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border-right: 1.5px solid #decbb6;
+      border-bottom: 1.5px solid #decbb6;
+      transform: rotate(45deg);
+    }
+
+    .mascot-char {
+      width: 58px;
+      height: 54px;
+      transform-origin: center bottom;
+      animation: idleBounce 2.2s ease-in-out infinite;
+    }
+
+    .mascot-char.cheer {
+      animation: cheerJump 0.45s ease-in-out infinite;
+    }
+
+    .mascot-char.panic {
+      animation: panicShake 0.16s linear infinite;
+    }
+
+    @keyframes idleBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-2px) scale(1.03, 0.97); }
+    }
+
+    @keyframes cheerJump {
+      0%, 100% { transform: translateY(0) scale(1.05, 0.95); }
+      50% { transform: translateY(-7px) scale(0.96, 1.06); }
+    }
+
+    @keyframes panicShake {
+      0%, 100% { transform: translateX(-2px) rotate(-3deg); }
+      50% { transform: translateX(2px) rotate(3deg); }
+    }
+
+    .pose-anim {
+      animation: heroPose 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes heroPose {
+      from { transform: scale(1) rotate(-4deg); }
+      to { transform: scale(1.1) rotate(4deg); }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s;
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(2px);
+    }
+
+    .move-btn {
+      background: #eadbc8;
+      color: var(--text);
+      box-shadow: 0 3px 0 #d2bea6;
+    }
+
+    .pour-btn {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .pour-btn.pressing {
+      background: var(--danger);
+      box-shadow: 0 3px 0 #9f463c;
+    }
+
+    .sub-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .finish-btn {
+      border: 1.5px solid var(--accent);
+      background: #fff;
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--sub);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 250, 243, 0.96);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    .overlay p {
+      margin: 2px 0 6px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .catch-banner {
+      background: #fff2d6;
+      border: 2px solid #e6c57a;
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #7d5818;
+      margin: 4px 0;
+    }
+
+    .senryu-scroll {
+      position: relative;
+      background: linear-gradient(135deg, #fbf4e4 0%, #f3e6ca 100%);
+      border: 2px solid #b59a72;
+      box-shadow: inset 0 0 0 3px #fbf4e4, inset 0 0 0 4px #c7b08a, 0 6px 14px rgba(90, 70, 54, 0.14);
+      border-radius: 6px;
+      padding: 12px 18px 12px 16px;
+      margin: 6px 0 4px;
+      min-width: 185px;
+      min-height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .senryu-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      font-size: 15px;
+      font-weight: bold;
+      color: #3d2c1e;
+      line-height: 1.85;
+      letter-spacing: 0.12em;
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    .senryu-stamp {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      width: 32px;
+      height: 32px;
+      border: 2.5px solid #b83227;
+      border-radius: 4px;
+      color: #b83227;
+      background: rgba(184, 50, 39, 0.06);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1.05;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: rotate(-8deg);
+      user-select: none;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-height: 310px;
+      overflow-y: auto;
+      padding: 4px;
+      margin: 6px 0;
+    }
+
+    .dex-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .dex-card:not(.locked):hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .dex-card.locked {
+      background: #efe7dc;
+      opacity: 0.72;
+    }
+
+    .dex-name {
+      font-size: 10px;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .dex-detail-card {
+      background: #fffdf9;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      width: 100%;
+      max-width: 280px;
+      box-shadow: 0 6px 18px rgba(90, 70, 54, 0.12);
+      text-align: left;
+      margin: 6px 0;
+    }
+
+    .dex-detail-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .dex-detail-row {
+      font-size: 12px;
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+
+    .dex-detail-label {
+      display: inline-block;
+      background: #f5ebe0;
+      color: var(--accent-dark);
+      font-weight: bold;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .dex-detail-quote {
+      margin-top: 8px;
+      background: #fff6e6;
+      border: 1px solid #ead4a8;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: bold;
+      color: #6e5225;
+      text-align: center;
+    }
+
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+      margin-top: 6px;
+    }
+
+    .level-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .level-btn:hover {
+      border-color: var(--accent);
+      background: #fdf4ea;
+    }
+
+    .level-btn strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .level-btn span {
+      display: block;
+      font-size: 11px;
+      color: var(--sub);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .retry-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .sub-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .result-mascot-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="game-logo">
+        <span class="logo-main">もっちカフェ</span>
+        <span class="logo-sub">MOCCHI CAFE ★ ICE PLANET</span>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="bgmToggleBtn">🔇 BGM</button>
+        <button class="icon-btn" id="dexBtn">📖 図鑑</button>
+        <button class="icon-btn" id="homeBtn">🏠</button>
+      </div>
+    </div>
+
+    <div class="modes">
+      <div class="mode-group">
+        <button class="mode-btn active" data-mode="soft">ソフト</button>
+        <button class="mode-btn" data-mode="soda">ソーダ</button>
+      </div>
+      <div class="stage-pill" id="stagePill">STAGE 1｜目標 6.0cm</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">高さ（cm）</div>
+        <div class="stat-value" id="heightVal">0.0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">美しさ</div>
+        <div class="stat-value" id="beautyVal">100</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">図鑑</div>
+        <div class="stat-value" id="dexCountVal">0 / 12</div>
+      </div>
+    </div>
+
+    <div class="balance-wrap">
+      <div class="balance-label">
+        <span>左に傾く</span>
+        <span id="bgNameLabel">景色：もっちまるずの街</span>
+        <span>右に傾く</span>
+      </div>
+      <div class="balance-bar">
+        <div class="balance-center"></div>
+        <div class="balance-marker" id="balanceMarker"></div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="380" height="470"></canvas>
+
+      <div class="mascot-area">
+        <div class="speech-bubble" id="mascotText">がんばってね！</div>
+        <div class="mascot-char" id="mascotChar"></div>
+      </div>
+
+      <div class="opening-overlay" id="openingOverlay">
+        <canvas id="openingCanvas" width="380" height="470"></canvas>
+        <div class="cinema-bar-top"></div>
+        <div class="cinema-bar-bottom"></div>
+        <div class="opening-chapter" id="openingChapter">第一章 誕生</div>
+        <div class="opening-ui">
+          <div class="opening-logo">もっちカフェ</div>
+          <div class="opening-caption" id="openingCaption"></div>
+          <div class="opening-progress">
+            <div class="opening-progress-bar" id="openingProgressBar"></div>
+          </div>
+          <div class="opening-btns">
+            <button class="opening-start-btn" id="openingStartBtn" style="display:none;">冒険をはじめる ✨</button>
+            <button class="opening-skip-btn" id="openingBgmBtn">♪ BGMをON</button>
+            <button class="opening-skip-btn" id="openingSkipBtn">スキップ ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="startOverlay">
+        <h2>レベルをえらんでね 🍦</h2>
+        <p>もっちまるずを高く積んで、図鑑をコンプリートしよう！</p>
+        <div class="level-list">
+          <button class="level-btn" data-level="easy">
+            <strong>かんたん</strong>
+            <span>ゆっくり・はじめてのもっち積み体験</span>
+          </button>
+          <button class="level-btn" data-level="normal">
+            <strong>ふつう</strong>
+            <span>ちょうどいい速さ・バランス重視</span>
+          </button>
+          <button class="level-btn" data-level="hard">
+            <strong>むずかしい</strong>
+            <span>速くて不規則・職人チャレンジ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="overlay" id="resultOverlay">
+        <div class="result-mascot-wrap">
+          <div id="resultMascotSvg" class="pose-anim" style="width:62px;height:58px;"></div>
+          <div style="text-align:left;">
+            <div style="font-size:11px;font-weight:bold;color:var(--accent-dark);" id="resultPoseLabel">決めポーズ！</div>
+            <div style="font-size:11px;color:var(--sub);" id="resultMascotName">もっちまるずの評価</div>
+          </div>
+        </div>
+        <h2 id="resultTitle">ステージクリア！</h2>
+        <p id="resultDetail"></p>
+        <div class="catch-banner" id="catchBanner" style="display:none;"></div>
+        <div class="senryu-scroll">
+          <div class="senryu-vertical" id="senryuText"></div>
+          <div class="senryu-stamp" id="senryuStamp">極み<br>印</div>
+        </div>
+        <div class="btn-row">
+          <button class="retry-btn" id="nextStageBtn" style="display:none;">次のステージへ ▶</button>
+          <button class="retry-btn" id="retryBtn">もういちど</button>
+          <button class="sub-btn" id="openDexFromResultBtn">📖 図鑑</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="dexOverlay">
+        <h2>📖 もっちまるず図鑑</h2>
+        <p id="dexProgressText">あつめた数：0 / 12</p>
+        <div class="dex-grid" id="dexGrid"></div>
+        <div class="btn-row">
+          <button class="retry-btn" id="closeDexBtn">とじる</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="dexDetailOverlay">
+        <div class="dex-detail-card">
+          <div class="dex-detail-head">
+            <div id="dexDetailSvg" class="pose-anim" style="width:60px;height:56px;flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:10px;color:var(--sub);" id="dexDetailNo">No.01</div>
+              <div style="font-size:17px;font-weight:900;" id="dexDetailName">しろもち</div>
+            </div>
+          </div>
+          <div class="dex-detail-row">
+            <span class="dex-detail-label">性格</span>
+            <span id="dexDetailPersonality"></span>
+          </div>
+          <div class="dex-detail-row">
+            <span class="dex-detail-label">趣味</span>
+            <span id="dexDetailHobby"></span>
+          </div>
+          <div class="dex-detail-row">
+            <span class="dex-detail-label">すきな味</span>
+            <span id="dexDetailFavorite"></span>
+          </div>
+          <div class="dex-detail-quote" id="dexDetailQuote"></div>
+        </div>
+        <div class="btn-row">
+          <button class="retry-btn" id="closeDexDetailBtn">図鑑にもどる</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn move-btn" id="leftBtn">◀ 左</button>
+      <button class="ctrl-btn pour-btn" id="pourBtn">出す！</button>
+      <button class="ctrl-btn move-btn" id="rightBtn">右 ▶</button>
+    </div>
+
+    <div class="sub-actions">
+      <div class="hint">PC：← / → で追いかける、スペースキーでON/OFF</div>
+      <button class="finish-btn" id="finishBtn">仕上げる ✨</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const openingOverlay = document.getElementById("openingOverlay");
+    const openingCanvas = document.getElementById("openingCanvas");
+    const octx = openingCanvas.getContext("2d");
+    const openingChapter = document.getElementById("openingChapter");
+    const openingCaption = document.getElementById("openingCaption");
+    const openingProgressBar = document.getElementById("openingProgressBar");
+    const openingStartBtn = document.getElementById("openingStartBtn");
+    const openingSkipBtn = document.getElementById("openingSkipBtn");
+    const openingBgmBtn = document.getElementById("openingBgmBtn");
+
+    const bgmToggleBtn = document.getElementById("bgmToggleBtn");
+    const dexBtn = document.getElementById("dexBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const stagePill = document.getElementById("stagePill");
+    const heightVal = document.getElementById("heightVal");
+    const beautyVal = document.getElementById("beautyVal");
+    const dexCountVal = document.getElementById("dexCountVal");
+    const bgNameLabel = document.getElementById("bgNameLabel");
+    const balanceMarker = document.getElementById("balanceMarker");
+
+    const startOverlay = document.getElementById("startOverlay");
+    const resultOverlay = document.getElementById("resultOverlay");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultDetail = document.getElementById("resultDetail");
+    const resultMascotSvg = document.getElementById("resultMascotSvg");
+    const resultMascotName = document.getElementById("resultMascotName");
+    const resultPoseLabel = document.getElementById("resultPoseLabel");
+    const catchBanner = document.getElementById("catchBanner");
+    const senryuText = document.getElementById("senryuText");
+    const senryuStamp = document.getElementById("senryuStamp");
+    const nextStageBtn = document.getElementById("nextStageBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const openDexFromResultBtn = document.getElementById("openDexFromResultBtn");
+
+    const dexOverlay = document.getElementById("dexOverlay");
+    const dexGrid = document.getElementById("dexGrid");
+    const dexProgressText = document.getElementById("dexProgressText");
+    const closeDexBtn = document.getElementById("closeDexBtn");
+
+    const dexDetailOverlay = document.getElementById("dexDetailOverlay");
+    const dexDetailSvg = document.getElementById("dexDetailSvg");
+    const dexDetailNo = document.getElementById("dexDetailNo");
+    const dexDetailName = document.getElementById("dexDetailName");
+    const dexDetailPersonality = document.getElementById("dexDetailPersonality");
+    const dexDetailHobby = document.getElementById("dexDetailHobby");
+    const dexDetailFavorite = document.getElementById("dexDetailFavorite");
+    const dexDetailQuote = document.getElementById("dexDetailQuote");
+    const closeDexDetailBtn = document.getElementById("closeDexDetailBtn");
+
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    const pourBtn = document.getElementById("pourBtn");
+    const modeBtns = document.querySelectorAll(".mode-btn");
+    const levelBtns = document.querySelectorAll(".level-btn");
+    const finishBtn = document.getElementById("finishBtn");
+
+    const mascotText = document.getElementById("mascotText");
+    const mascotChar = document.getElementById("mascotChar");
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const NOZZLE_Y = 58;
+    const BASE_Y = H - 92;
+
+    let audioCtx = null;
+    let bgmEnabled = false;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.045) {
+      if (!bgmEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    const OPENING_MELODY = [261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6];
+    const GAME_MELODY = [523.3, 659.3, 587.3, 784.0, 659.3, 523.3, 440.0, 587.3];
+
+    function startBgmLoop() {
+      if (bgmTimer) clearInterval(bgmTimer);
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled) return;
+        if (openingActive) {
+          const f = OPENING_MELODY[bgmStep % OPENING_MELODY.length];
+          playTone(f, 0.55, "triangle", 0.04);
+          playTone(f / 2, 0.65, "sine", 0.03);
+        } else {
+          const f = GAME_MELODY[bgmStep % GAME_MELODY.length];
+          playTone(f, 0.28, "sine", 0.035);
+          if (bgmStep % 2 === 0) playTone(f / 2, 0.35, "triangle", 0.02);
+        }
+        bgmStep++;
+      }, 360);
+    }
+
+    function toggleBgm() {
+      ensureAudio();
+      bgmEnabled = !bgmEnabled;
+      bgmToggleBtn.textContent = bgmEnabled ? "🔊 BGM" : "🔇 BGM";
+      openingBgmBtn.textContent = bgmEnabled ? "♪ BGM: ON" : "♪ BGMをON";
+      if (bgmEnabled) startBgmLoop();
+    }
+
+    function playSfx(kind) {
+      if (!bgmEnabled || !audioCtx) return;
+      if (kind === "clear") {
+        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.3, "triangle", 0.06), i * 110);
+        });
+      } else if (kind === "fail") {
+        [330, 293.7, 246.9].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.28, "sawtooth", 0.03), i * 140);
+        });
+      }
+    }
+
+    bgmToggleBtn.addEventListener("click", toggleBgm);
+    openingBgmBtn.addEventListener("click", toggleBgm);
+
+    const MOCCHI_CATALOG = [
+      { id: "shiro", name: "しろもち", fill: "#fffaf2", cheek: "#f7b7b7", earInner: "#f7d5d5", ear: "round", acc: "none",
+        personality: "おだやかでマイペース", hobby: "ひなたぼっこ・雲を数えること", favorite: "バニラ", quote: "「今日もふわっと、のんびりいこ〜」" },
+      { id: "sakura", name: "さくらもち", fill: "#ffe4ec", cheek: "#f299b4", earInner: "#f7bfd0", ear: "round", acc: "leaf",
+        personality: "やさしくて世話焼き", hobby: "お花見カフェめぐり", favorite: "いちご", quote: "「春の風とあまい香り、大好き！」" },
+      { id: "matcha", name: "まっちゃもち", fill: "#e4f0d5", cheek: "#f5b8a4", earInner: "#c9deb2", ear: "floppy", acc: "leaf",
+        personality: "おちつきのある和み系", hobby: "お茶をたててひと休み", favorite: "まっちゃ", quote: "「ほろ苦いくらいが、ちょうどいい」" },
+      { id: "sora", name: "そらもち", fill: "#dff2ff", cheek: "#f7b7c6", earInner: "#b8ddf7", ear: "bunny", acc: "none",
+        personality: "元気いっぱいな冒険家", hobby: "紙ひこうきを飛ばすこと", favorite: "ソーダ", quote: "「どこまでも高く飛べそうなんだ！」" },
+      { id: "lemon", name: "れもんもち", fill: "#fff6cc", cheek: "#f7b39c", earInner: "#f2e194", ear: "cat", acc: "none",
+        personality: "明るくてツンデレ気味", hobby: "早起きしてラジオ体操", favorite: "マンゴー", quote: "「べ、別にきみのこと応援してないし！」" },
+      { id: "lavender", name: "らべんだー", fill: "#eee3fa", cheek: "#f7b7d2", earInner: "#d4c0ed", ear: "bunny", acc: "ribbon",
+        personality: "おっとりロマンチスト", hobby: "星空観察とポエム書き", favorite: "ぶどう", quote: "「今夜、いい句がうかびそう…」" },
+      { id: "ichigo", name: "いちご姫", fill: "#ffd6e4", cheek: "#f080a4", earInner: "#f7a8c4", ear: "cat", acc: "ribbon",
+        personality: "かわいくて少しわがまま", hobby: "リボン集め・自撮り", favorite: "いちご", quote: "「世界一かわいいソフトにしてね！」" },
+      { id: "mint", name: "みんともち", fill: "#d2f5ec", cheek: "#f5b5b5", earInner: "#a2dfd0", ear: "floppy", acc: "none",
+        personality: "クールだけど実は甘党", hobby: "夜のおさんぽ・音楽鑑賞", favorite: "チョコミント", quote: "「すっきりした甘さがクセになるよ」" },
+      { id: "choco", name: "ちょこもち", fill: "#d9b89c", cheek: "#e89890", earInner: "#bfa084", ear: "round", acc: "ribbon",
+        personality: "たよりになる兄貴肌", hobby: "スイーツのレシピ研究", favorite: "バニラ", quote: "「失敗しても、おいしければ正解さ」" },
+      { id: "mango", name: "まんごーもち", fill: "#ffe0a8", cheek: "#f29c79", earInner: "#f2c374", ear: "bunny", acc: "leaf",
+        personality: "陽気でだれとでも仲良し", hobby: "ダンス・パーティ企画", favorite: "マンゴー", quote: "「トロピカルな気分でいっちゃおー！」" },
+      { id: "star", name: "ほしぞらもち", fill: "#c9d4f5", cheek: "#f7b7d2", earInner: "#a4b4eb", ear: "cat", acc: "star",
+        personality: "ふしぎな雰囲気の物知り", hobby: "星座あつめ・占い", favorite: "ソーダ", quote: "「星のならびが、クリアを告げてるよ」" },
+      { id: "king", name: "おうさまもち", fill: "#fff3cc", cheek: "#f7b7b7", earInner: "#f2d885", ear: "round", acc: "crown",
+        personality: "堂々としていておおらか", hobby: "みんなのソフトを味見", favorite: "全部！", quote: "「見事な巻き具合じゃ、ほめてつかわす」" },
+    ];
+
+    let caughtIds = JSON.parse(localStorage.getItem("mocchiDexCaught") || "[]");
+    function saveDex() {
+      localStorage.setItem("mocchiDexCaught", JSON.stringify(caughtIds));
+      dexCountVal.textContent = `${caughtIds.length} / ${MOCCHI_CATALOG.length}`;
+    }
+
+    const BACKGROUNDS = [
+      { id: "town", name: "もっちまるずの街" },
+      { id: "iceplanet", name: "アイス星の丘" },
+      { id: "sunset", name: "夕暮れのカフェテラス" },
+      { id: "night", name: "星空のナイトカフェ" },
+    ];
+
+    const FAIL_TITLES = [
+      "ぐにゃっと倒れちゃった！",
+      "バランス崩壊！ぽろりっ",
+      "重力の勝ち…！",
+      "あとちょっとだったのに〜！",
+      "アイス星の大惨事！",
+      "欲張りすぎちゃったかも？",
+    ];
+
+    const SENRYU_FAIL = [
+      "おっとっと\n重力さんには\n勝てないよ",
+      "傾いて\nごろり落ちても\n味はある",
+      "あと少し\nそこで欲ばり\nぐらり落ち",
+      "もっちもち\n倒れた子たちも\nボクが抱く",
+    ];
+    const SENRYU_GREAT = [
+      "神業の\nもっちタワーが\n映えすぎだ",
+      "高すぎて\n雲にとどきそ\nおみごとだ",
+      "伝説の\nもっち職人\nここにあり",
+    ];
+    const SENRYU_GOOD = [
+      "いい感じ\nバランスたもって\nかわいいね",
+      "まるまるっと\n仲良く積めて\nしあわせだ",
+      "大小が\nバランスよくて\nえらいぞお",
+    ];
+
+    const LEVELS = {
+      easy: { label: "かんたん", nozzleBaseSpeed: 0.45, nozzleRandSpeed: 0.55, nozzleChangeMin: 90, nozzleChangeRand: 90, pourInterval: 22, playerSpeed: 3.4, tiltScale: 0.7 },
+      normal: { label: "ふつう", nozzleBaseSpeed: 0.85, nozzleRandSpeed: 1.0, nozzleChangeMin: 60, nozzleChangeRand: 75, pourInterval: 16, playerSpeed: 3.8, tiltScale: 1.0 },
+      hard: { label: "むずかしい", nozzleBaseSpeed: 1.4, nozzleRandSpeed: 1.6, nozzleChangeMin: 35, nozzleChangeRand: 55, pourInterval: 11, playerSpeed: 4.3, tiltScale: 1.3 },
+    };
+
+    let mode = "soft";
+    let currentLevelKey = "easy";
+    let currentStage = 1;
+    let started = false;
+    let openingActive = true;
+    let openingFrame = 0;
+    let keys = { left: false, right: false, pour: false };
+    let state;
+    let currentBg = BACKGROUNDS[0];
+    let currentMascot = MOCCHI_CATALOG[0];
+    let lastMascotMood = "";
+
+    function getTargetHeight() {
+      return 6.0 + (currentStage - 1) * 2.5;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    const OPENING_CHAPTERS = [
+      { title: "第一章 誕生", text: "遠い宇宙の甘い星くずから、\n小さな「もっちまるず」が生まれた。", bg: ["#241838", "#7c5899", "#ffe5b4"] },
+      { title: "第二章 めざめ", text: "ひと口なめれば笑顔になる——\n伝説のクリームの記憶が目覚める。", bg: ["#1d2b45", "#4c6fa3", "#d8ecff"] },
+      { title: "第三章 旅立ち", text: "「世界一もっちりなソフトを作りたい！」\n希望を胸に、星空の海へ飛び立った。", bg: ["#1a1433", "#493770", "#9e7db5"] },
+      { title: "第四章 流星群", text: "砂糖の流星群をくぐり抜け、\nもっちまるずは光を目指して進んだ。", bg: ["#261d40", "#734273", "#f2a2a8"] },
+      { title: "第五章 アイス星発見", text: "ついに見つけた、\nクリームの山がそびえる「アイス星」！", bg: ["#5aa9e6", "#9ad9f5", "#fce4ec"] },
+      { title: "第六章 仲間との出会い", text: "さくら、まっちゃ、そら…\nいろんな色の仲間たちが集まった！", bg: ["#89ccf5", "#fde4ec", "#fff8ee"] },
+      { title: "第七章 重力の試練", text: "だが高く積むほど立ちはだかる「重力」。\n何度も倒れ、悔し涙を流した。", bg: ["#472d4d", "#8c4a62", "#e08e79"] },
+      { title: "第八章 特訓の日々", text: "それでも諦めず、\n仲間と励まし合って腕を磨いた。", bg: ["#e89878", "#f7c59f", "#fff0cf"] },
+      { title: "第九章 街の誕生", text: "笑顔が集まる「もっちまるずの街」と\n「もっちカフェ」が完成した！", bg: ["#cfe9f7", "#f7f1e6", "#e8d7c3"] },
+      { title: "第十章 伝説のはじまり", text: "さあ、君の手でもっちまるずを積み上げ、\nすべての仲間と出会おう！", bg: ["#ffd9e6", "#fff0cc", "#fffaf3"] },
+    ];
+    const CHAPTER_FRAMES = 95;
+    const OPENING_TOTAL = OPENING_CHAPTERS.length * CHAPTER_FRAMES;
+
+    function drawSpeedLines(alpha) {
+      octx.save();
+      octx.translate(W / 2, H / 2 - 20);
+      octx.strokeStyle = `rgba(255, 250, 230, ${alpha})`;
+      octx.lineWidth = 1.4;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + openingFrame * 0.012;
+        octx.beginPath();
+        octx.moveTo(Math.cos(ang) * 70, Math.sin(ang) * 70);
+        octx.lineTo(Math.cos(ang) * 260, Math.sin(ang) * 260);
+        octx.stroke();
+      }
+      octx.restore();
+    }
+
+    // Canvas上にもっちまるず（耳・アクセ・表情つき）を描画する共通関数
+    function drawMocchiOnCanvas(ctxT, x, y, r, m) {
+      ctxT.save();
+      ctxT.translate(x, y);
+
+      const fill = m.fill || "#fffaf2";
+      const stroke = "#8b735d";
+      const cheek = m.cheek || "#f7b7b7";
+      const ear = m.ear || "round";
+      const acc = m.acc || "none";
+
+      ctxT.fillStyle = fill;
+      ctxT.strokeStyle = stroke;
+      ctxT.lineWidth = Math.max(1.4, r * 0.09);
+
+      // 耳
+      if (ear === "round") {
+        ctxT.beginPath();
+        ctxT.ellipse(-r * 0.58, -r * 0.62, r * 0.28, r * 0.24, -0.35, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+        ctxT.beginPath();
+        ctxT.ellipse(r * 0.58, -r * 0.62, r * 0.28, r * 0.24, 0.35, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+      } else if (ear === "floppy") {
+        ctxT.beginPath();
+        ctxT.ellipse(-r * 0.88, -r * 0.12, r * 0.24, r * 0.45, 0.3, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+        ctxT.beginPath();
+        ctxT.ellipse(r * 0.88, -r * 0.12, r * 0.24, r * 0.45, -0.3, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+      } else if (ear === "bunny") {
+        ctxT.beginPath();
+        ctxT.ellipse(-r * 0.4, -r * 0.92, r * 0.22, r * 0.45, -0.2, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+        ctxT.beginPath();
+        ctxT.ellipse(r * 0.4, -r * 0.92, r * 0.22, r * 0.45, 0.2, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+      } else {
+        // cat
+        ctxT.beginPath();
+        ctxT.moveTo(-r * 0.72, -r * 0.35);
+        ctxT.lineTo(-r * 0.55, -r * 0.98);
+        ctxT.lineTo(-r * 0.2, -r * 0.62);
+        ctxT.closePath();
+        ctxT.fill();
+        ctxT.stroke();
+
+        ctxT.beginPath();
+        ctxT.moveTo(r * 0.72, -r * 0.35);
+        ctxT.lineTo(r * 0.55, -r * 0.98);
+        ctxT.lineTo(r * 0.2, -r * 0.62);
+        ctxT.closePath();
+        ctxT.fill();
+        ctxT.stroke();
+      }
+
+      // もちもちの丸い体
+      ctxT.beginPath();
+      ctxT.ellipse(0, 0, r, r * 0.86, 0, 0, Math.PI * 2);
+      ctxT.fill();
+      ctxT.stroke();
+
+      // アクセ
+      if (acc === "leaf") {
+        ctxT.fillStyle = "#8ec97e";
+        ctxT.strokeStyle = "#5d8c52";
+        ctxT.lineWidth = Math.max(1, r * 0.05);
+        ctxT.beginPath();
+        ctxT.ellipse(r * 0.16, -r * 0.95, r * 0.22, r * 0.12, -0.5, 0, Math.PI * 2);
+        ctxT.fill();
+        ctxT.stroke();
+      } else if (acc === "ribbon") {
+        ctxT.fillStyle = "#f294a5";
+        ctxT.beginPath();
+        ctxT.moveTo(0, -r * 0.75);
+        ctxT.lineTo(-r * 0.32, -r * 0.98);
+        ctxT.lineTo(-r * 0.32, -r * 0.58);
+        ctxT.closePath();
+        ctxT.moveTo(0, -r * 0.75);
+        ctxT.lineTo(r * 0.32, -r * 0.98);
+        ctxT.lineTo(r * 0.32, -r * 0.58);
+        ctxT.closePath();
+        ctxT.fill();
+      } else if (acc === "crown") {
+        ctxT.fillStyle = "#ffd95e";
+        ctxT.strokeStyle = "#b5861e";
+        ctxT.lineWidth = Math.max(1, r * 0.05);
+        ctxT.beginPath();
+        ctxT.moveTo(-r * 0.32, -r * 0.78);
+        ctxT.lineTo(-r * 0.22, -r * 1.15);
+        ctxT.lineTo(0, -r * 0.92);
+        ctxT.lineTo(r * 0.22, -r * 1.15);
+        ctxT.lineTo(r * 0.32, -r * 0.78);
+        ctxT.closePath();
+        ctxT.fill();
+        ctxT.stroke();
+      } else if (acc === "star") {
+        ctxT.font = `${Math.max(10, Math.round(r * 0.55))}px sans-serif`;
+        ctxT.textAlign = "center";
+        ctxT.fillText("⭐", 0, -r * 0.78);
+      }
+
+      // ほっぺ
+      ctxT.fillStyle = cheek;
+      ctxT.globalAlpha = 0.75;
+      ctxT.beginPath();
+      ctxT.ellipse(-r * 0.52, r * 0.12, r * 0.18, r * 0.11, 0, 0, Math.PI * 2);
+      ctxT.ellipse(r * 0.52, r * 0.12, r * 0.18, r * 0.11, 0, 0, Math.PI * 2);
+      ctxT.fill();
+      ctxT.globalAlpha = 1;
+
+      // 目
+      ctxT.fillStyle = "#5a4636";
+      ctxT.beginPath();
+      ctxT.arc(-r * 0.3, -r * 0.06, Math.max(1.8, r * 0.11), 0, Math.PI * 2);
+      ctxT.arc(r * 0.3, -r * 0.06, Math.max(1.8, r * 0.11), 0, Math.PI * 2);
+      ctxT.fill();
+
+      // にっこり口
+      ctxT.strokeStyle = "#5a4636";
+      ctxT.lineWidth = Math.max(1.2, r * 0.07);
+      ctxT.lineCap = "round";
+      ctxT.beginPath();
+      ctxT.moveTo(-r * 0.16, r * 0.14);
+      ctxT.quadraticCurveTo(0, r * 0.3, r * 0.16, r * 0.14);
+      ctxT.stroke();
+
+      ctxT.restore();
+    }
+
+    function drawOpening() {
+      if (!openingActive) return;
+      openingFrame += 1;
+      const chapIdx = Math.min(OPENING_CHAPTERS.length - 1, Math.floor(openingFrame / CHAPTER_FRAMES));
+      const ch = OPENING_CHAPTERS[chapIdx];
+      openingChapter.textContent = ch.title;
+      openingCaption.textContent = ch.text;
+      openingProgressBar.style.width = `${Math.min(100, (openingFrame / OPENING_TOTAL) * 100)}%`;
+
+      octx.clearRect(0, 0, W, H);
+      const g = octx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, ch.bg[0]);
+      g.addColorStop(0.55, ch.bg[1]);
+      g.addColorStop(1, ch.bg[2]);
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, W, H);
+
+      drawSpeedLines(0.14);
+      const bounce = Math.abs(Math.sin(openingFrame * 0.09)) * 12;
+
+      if (chapIdx === 5 || chapIdx === 9) {
+        drawMocchiOnCanvas(octx, W / 2 - 80, H / 2 - 20 - bounce * 0.6, 22, MOCCHI_CATALOG[1]);
+        drawMocchiOnCanvas(octx, W / 2 + 80, H / 2 - 20 - bounce * 0.8, 22, MOCCHI_CATALOG[2]);
+        drawMocchiOnCanvas(octx, W / 2, H / 2 - 36 - bounce, 30, MOCCHI_CATALOG[0]);
+      } else {
+        const mx = W / 2 + Math.sin(openingFrame * 0.04) * 35;
+        drawMocchiOnCanvas(octx, mx, H / 2 - 42 - bounce, 32, MOCCHI_CATALOG[0]);
+      }
+
+      if (chapIdx >= 9 || openingFrame > 220) {
+        openingStartBtn.style.display = "inline-block";
+      }
+
+      requestAnimationFrame(drawOpening);
+    }
+
+    function openHome() {
+      started = false;
+      setPouring(false);
+      dexDetailOverlay.classList.remove("show");
+      dexOverlay.classList.remove("show");
+      resultOverlay.classList.remove("show");
+      startOverlay.classList.remove("show");
+      openingOverlay.classList.remove("hide");
+      openingFrame = 0;
+      openingActive = true;
+      drawOpening();
+    }
+
+    function finishOpening() {
+      openingActive = false;
+      openingOverlay.classList.add("hide");
+      startOverlay.classList.add("show");
+    }
+
+    homeBtn.addEventListener("click", openHome);
+    openingStartBtn.addEventListener("click", finishOpening);
+    openingSkipBtn.addEventListener("click", finishOpening);
+
+    function buildMascotSvg(m, mood = "idle", isSilhouette = false) {
+      const fill = isSilhouette ? "#c9bfb2" : m.fill;
+      const stroke = isSilhouette ? "#9c9082" : "#8b735d";
+      const cheek = isSilhouette ? "none" : m.cheek;
+      let ears = "";
+      if (m.ear === "round") {
+        ears = `<ellipse cx="22" cy="18" rx="7" ry="6" transform="rotate(-20 22 18)" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
+                <ellipse cx="58" cy="18" rx="7" ry="6" transform="rotate(20 58 18)" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`;
+      } else if (m.ear === "floppy") {
+        ears = `<ellipse cx="14" cy="30" rx="6" ry="12" transform="rotate(18 14 30)" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
+                <ellipse cx="66" cy="30" rx="6" ry="12" transform="rotate(-18 66 30)" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`;
+      } else if (m.ear === "bunny") {
+        ears = `<ellipse cx="28" cy="12" rx="5.5" ry="11" transform="rotate(-12 28 12)" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
+                <ellipse cx="52" cy="12" rx="5.5" ry="11" transform="rotate(12 52 12)" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`;
+      } else {
+        ears = `<polygon points="18,24 23,8 34,17" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round" />
+                <polygon points="62,24 57,8 46,17" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round" />`;
+      }
+
+      let acc = "";
+      if (!isSilhouette) {
+        if (m.acc === "leaf") acc = `<path d="M40,14 Q40,6 47,4 Q50,12 40,14 Z" fill="#8ec97e" stroke="#5d8c52" stroke-width="1.4" />`;
+        if (m.acc === "ribbon") acc = `<path d="M40,16 L31,10 L31,20 Z" fill="#f294a5" /><path d="M40,16 L49,10 L49,20 Z" fill="#f294a5" /><circle cx="40" cy="15" r="3" fill="#f7b7c4" />`;
+        if (m.acc === "star") acc = `<text x="40" y="16" text-anchor="middle" font-size="14">⭐</text>`;
+        if (m.acc === "crown") acc = `<text x="40" y="16" text-anchor="middle" font-size="14">👑</text>`;
+      }
+
+      let arms = "";
+      if (!isSilhouette && mood === "pose") {
+        arms = `
+          <ellipse cx="12" cy="40" rx="6" ry="5" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+          <ellipse cx="68" cy="28" rx="6" ry="5" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+          <text x="69" y="18" font-size="12">✨</text>`;
+      }
+
+      const face = isSilhouette
+        ? `<text x="40" y="45" text-anchor="middle" font-size="18" fill="#8c8072" font-weight="bold">?</text>`
+        : mood === "panic" || mood === "sad"
+          ? `<path d="M27,36 L34,40 L27,42" fill="none" stroke="#5a4636" stroke-width="2.2" stroke-linecap="round" />
+             <path d="M53,36 L46,40 L53,42" fill="none" stroke="#5a4636" stroke-width="2.2" stroke-linecap="round" />
+             <path d="M36,49 Q40,45 44,49" fill="none" stroke="#5a4636" stroke-width="2.2" stroke-linecap="round" />`
+          : `<circle cx="31" cy="39" r="3.2" fill="#5a4636" />
+             <circle cx="49" cy="39" r="3.2" fill="#5a4636" />
+             <path d="M34,45 Q40,52 46,45" fill="none" stroke="#5a4636" stroke-width="2.2" stroke-linecap="round" />`;
+
+      return `<svg viewBox="0 0 80 74" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="40" cy="68" rx="26" ry="5" fill="rgba(90,70,54,0.14)" />
+        ${ears}
+        <path d="M12,48 C10,24 24,14 40,14 C56,14 70,24 68,48 C67,62 56,66 40,66 C24,66 13,62 12,48 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+        ${arms}${acc}
+        ${!isSilhouette ? `<ellipse cx="24" cy="44" rx="5.5" ry="3.2" fill="${cheek}" opacity="0.75" /><ellipse cx="56" cy="44" rx="5.5" ry="3.2" fill="${cheek}" opacity="0.75" />` : ""}
+        ${face}
+      </svg>`;
+    }
+
+    function openDexDetail(m, idx) {
+      dexDetailNo.textContent = `No.${String(idx + 1).padStart(2, "0")}`;
+      dexDetailName.textContent = m.name;
+      dexDetailSvg.innerHTML = buildMascotSvg(m, "pose");
+      dexDetailPersonality.textContent = m.personality;
+      dexDetailHobby.textContent = m.hobby;
+      dexDetailFavorite.textContent = m.favorite;
+      dexDetailQuote.textContent = m.quote;
+      dexDetailOverlay.classList.add("show");
+    }
+
+    function openDex() {
+      dexProgressText.textContent = `あつめた数：${caughtIds.length} / ${MOCCHI_CATALOG.length}`;
+      dexGrid.innerHTML = MOCCHI_CATALOG.map((m, idx) => {
+        const unlocked = caughtIds.includes(m.id);
+        return `<div class="dex-card ${unlocked ? "" : "locked"}" data-idx="${idx}">
+          <div style="width:48px;height:44px;margin:0 auto;">${buildMascotSvg(m, "idle", !unlocked)}</div>
+          <div class="dex-name">${unlocked ? m.name : "？？？"}</div>
+        </div>`;
+      }).join("");
+
+      dexGrid.querySelectorAll(".dex-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const idx = Number(card.dataset.idx);
+          const m = MOCCHI_CATALOG[idx];
+          if (caughtIds.includes(m.id)) {
+            openDexDetail(m, idx);
+          } else {
+            dexProgressText.textContent = "まだ出会っていないよ！ステージクリアで確保しよう";
+          }
+        });
+      });
+
+      dexOverlay.classList.add("show");
+    }
+
+    dexBtn.addEventListener("click", openDex);
+    openDexFromResultBtn.addEventListener("click", openDex);
+    closeDexBtn.addEventListener("click", () => dexOverlay.classList.remove("show"));
+    closeDexDetailBtn.addEventListener("click", () => dexDetailOverlay.classList.remove("show"));
+
+    function setMascot(mood, text) {
+      if (lastMascotMood === mood && mascotText.textContent === text) return;
+      lastMascotMood = mood;
+      mascotText.textContent = text;
+      mascotChar.classList.remove("cheer", "panic");
+      if (mood === "panic") mascotChar.classList.add("panic");
+      if (mood === "cheer") mascotChar.classList.add("cheer");
+      mascotChar.innerHTML = buildMascotSvg(currentMascot, mood);
+    }
+
+    function drawGameBackground(bgId, targetCtx) {
+      targetCtx.save();
+      if (bgId === "town") {
+        const sky = targetCtx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#cfe9f7");
+        sky.addColorStop(0.65, "#f7f1e6");
+        sky.addColorStop(1, "#e8d7c3");
+        targetCtx.fillStyle = sky;
+        targetCtx.fillRect(0, 0, W, H);
+        const houses = [
+          { x: 18, y: BASE_Y - 10, w: 58, h: 72, body: "#fff5e4", roof: "#f0a6b3" },
+          { x: 86, y: BASE_Y - 26, w: 66, h: 88, body: "#edf6e5", roof: "#96c79c" },
+          { x: 245, y: BASE_Y - 20, w: 62, h: 82, body: "#e8f2fc", roof: "#8bb8de" },
+          { x: 314, y: BASE_Y - 8, w: 54, h: 70, body: "#fef0e6", roof: "#e3a67b" },
+        ];
+        for (const h of houses) {
+          targetCtx.fillStyle = h.body;
+          targetCtx.fillRect(h.x, h.y, h.w, h.h);
+          targetCtx.fillStyle = h.roof;
+          targetCtx.beginPath();
+          targetCtx.moveTo(h.x - 6, h.y);
+          targetCtx.lineTo(h.x + h.w / 2, h.y - 24);
+          targetCtx.lineTo(h.x + h.w + 6, h.y);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+      } else if (bgId === "iceplanet") {
+        const sky = targetCtx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#d9c8f2");
+        sky.addColorStop(0.55, "#fce1ea");
+        sky.addColorStop(1, "#fff5e8");
+        targetCtx.fillStyle = sky;
+        targetCtx.fillRect(0, 0, W, H);
+        targetCtx.fillStyle = "#fff8ee";
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, BASE_Y + 60);
+        targetCtx.quadraticCurveTo(85, BASE_Y - 120, 145, BASE_Y + 60);
+        targetCtx.fill();
+      } else if (bgId === "sunset") {
+        const sky = targetCtx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#f5a78e");
+        sky.addColorStop(0.55, "#fce0b8");
+        sky.addColorStop(1, "#e8d2ba");
+        targetCtx.fillStyle = sky;
+        targetCtx.fillRect(0, 0, W, H);
+      } else {
+        const sky = targetCtx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#242142");
+        sky.addColorStop(0.65, "#4c436e");
+        sky.addColorStop(1, "#7d6b8a");
+        targetCtx.fillStyle = sky;
+        targetCtx.fillRect(0, 0, W, H);
+      }
+      targetCtx.restore();
+    }
+
+    function randomizeLook() {
+      currentBg = pickRandom(BACKGROUNDS);
+      bgNameLabel.textContent = `景色：${currentBg.name}`;
+      currentMascot = pickRandom(MOCCHI_CATALOG);
+      lastMascotMood = "";
+      setMascot("idle", "もっち積もう〜！");
+    }
+
+    function setPouring(active) {
+      keys.pour = active;
+      pourBtn.classList.toggle("pressing", active);
+      pourBtn.textContent = active ? "止める！" : "出す！";
+    }
+
+    function togglePouring() {
+      if (!started || state.gameOver) return;
+      setPouring(!keys.pour);
+    }
+
+    function resetGame() {
+      const lv = LEVELS[currentLevelKey];
+      randomizeLook();
+      stagePill.textContent = `STAGE ${currentStage}｜目標 ${getTargetHeight().toFixed(1)}cm`;
+      state = {
+        playerX: W / 2,
+        nozzleX: W / 2,
+        nozzleVel: lv.nozzleBaseSpeed,
+        nozzleTargetVel: lv.nozzleBaseSpeed,
+        nozzleChangeTimer: lv.nozzleChangeMin,
+        points: [], // { offsetX, y, r, mocchi }
+        falling: [], // { x, y, vy, r, mocchi }
+        tilt: 0,
+        cameraY: 0,
+        streamActive: false,
+        streamCooldown: 0,
+        heightCm: 0,
+        beauty: 100,
+        gameOver: false,
+        collapsed: false,
+        collapseAngle: 0,
+        finished: false,
+      };
+      resultOverlay.classList.remove("show");
+      nextStageBtn.style.display = "none";
+      catchBanner.style.display = "none";
+      setPouring(false);
+      updateUI();
+    }
+
+    function showResult(isClear, title, senryu, stampLabel) {
+      state.gameOver = true;
+      setPouring(false);
+      resultTitle.textContent = title;
+      resultDetail.textContent = `高さ：${state.heightCm.toFixed(1)} cm / 目標：${getTargetHeight().toFixed(1)} cm / 美しさ：${Math.max(0, Math.round(state.beauty))} 点`;
+      senryuText.textContent = senryu;
+      senryuStamp.innerHTML = stampLabel;
+
+      if (isClear) {
+        playSfx("clear");
+        const caught = pickRandom(MOCCHI_CATALOG);
+        const isNew = !caughtIds.includes(caught.id);
+        if (isNew) caughtIds.push(caught.id);
+        saveDex();
+        catchBanner.style.display = "block";
+        catchBanner.textContent = `${isNew ? "✨ NEW! " : ""}${caught.name} を確保したよ！`;
+        resultMascotSvg.innerHTML = buildMascotSvg(caught, "pose");
+        resultPoseLabel.textContent = "ジャーン！決めポーズ✨";
+        resultMascotName.textContent = `${caught.name}の評価`;
+        nextStageBtn.style.display = "inline-block";
+      } else {
+        playSfx("fail");
+        resultMascotSvg.innerHTML = buildMascotSvg(currentMascot, "sad");
+        resultPoseLabel.textContent = "しょんぼりポーズ…";
+        resultMascotName.textContent = `${currentMascot.name}の評価`;
+        nextStageBtn.style.display = "none";
+      }
+
+      resultOverlay.classList.add("show");
+      updateUI();
+    }
+
+    function updateUI() {
+      heightVal.textContent = state.heightCm.toFixed(1);
+      beautyVal.textContent = Math.max(0, Math.round(state.beauty));
+      const clamped = Math.max(-1, Math.min(1, state.tilt));
+      balanceMarker.style.left = `${50 + clamped * 44}%`;
+      balanceMarker.classList.toggle("warn", Math.abs(clamped) > 0.65);
+
+      if (!state.gameOver) {
+        if (Math.abs(clamped) > 0.65) setMascot("panic", "おっとっと！");
+        else if (state.heightCm >= getTargetHeight()) setMascot("cheer", "クリア！仕上げよう✨");
+        else if (state.streamActive) setMascot("cheer", "いい感じ♪");
+      }
+    }
+
+    function getCurrentTopY() {
+      if (state.points.length === 0) return BASE_Y;
+      const top = state.points[state.points.length - 1];
+      return top.y - top.r * 0.72;
+    }
+
+    function update() {
+      if (!started || state.gameOver) {
+        if (state && state.collapsed && Math.abs(state.collapseAngle) < 1.1) {
+          state.collapseAngle += state.tilt >= 0 ? 0.06 : -0.06;
+        }
+        return;
+      }
+
+      const lv = LEVELS[currentLevelKey];
+      state.nozzleChangeTimer -= 1;
+      if (state.nozzleChangeTimer <= 0) {
+        state.nozzleChangeTimer = lv.nozzleChangeMin + Math.random() * lv.nozzleChangeRand;
+        state.nozzleTargetVel = (Math.random() < 0.5 ? -1 : 1) * (lv.nozzleBaseSpeed + Math.random() * lv.nozzleRandSpeed);
+      }
+      state.nozzleVel += (state.nozzleTargetVel - state.nozzleVel) * 0.05;
+      state.nozzleX = Math.max(65, Math.min(W - 65, state.nozzleX + state.nozzleVel));
+
+      if (keys.left) state.playerX -= lv.playerSpeed;
+      if (keys.right) state.playerX += lv.playerSpeed;
+      state.playerX = Math.max(58, Math.min(W - 58, state.playerX));
+
+      // 大小ランダムのもっちまるずを上から落とす
+      state.streamActive = keys.pour;
+      if (state.streamActive && --state.streamCooldown <= 0) {
+        state.streamCooldown = lv.pourInterval;
+        const r = 13 + Math.random() * 14; // 半径 13〜27px の大小ランダム
+        const mocchi = pickRandom(MOCCHI_CATALOG);
+        state.falling.push({
+          x: state.nozzleX,
+          y: NOZZLE_Y - 10,
+          vy: 1.8,
+          r,
+          mocchi,
+        });
+      }
+
+      // 落下処理と着地判定
+      const topYWorld = getCurrentTopY();
+      for (let i = state.falling.length - 1; i >= 0; i--) {
+        const f = state.falling[i];
+        f.vy += 0.22;
+        f.y += f.vy;
+
+        const landingScreenY = topYWorld + state.cameraY - f.r * 0.65;
+        if (f.y >= landingScreenY) {
+          const offsetFromCone = f.x - state.playerX;
+          if (Math.abs(offsetFromCone) > 58 + f.r * 0.6) {
+            // 外れて落ちた場合
+            state.falling.splice(i, 1);
+            state.beauty = Math.max(0, state.beauty - 4);
+            updateUI();
+            continue;
+          }
+
+          const newY = topYWorld - f.r * 0.62;
+          state.points.push({
+            offsetX: offsetFromCone,
+            y: newY,
+            r: f.r,
+            mocchi: f.mocchi,
+          });
+          state.falling.splice(i, 1);
+
+          // 高さとバランス更新
+          const idx = state.points.length;
+          state.tilt += (offsetFromCone / 240) * (1 + idx * 0.05) * lv.tiltScale;
+          if (Math.abs(offsetFromCone) < 16) state.tilt *= 0.9;
+          if (Math.abs(offsetFromCone) > 26) state.beauty = Math.max(0, state.beauty - 2.5);
+          state.heightCm = Math.max(state.heightCm, (BASE_Y - newY) / 16);
+
+          if (newY + state.cameraY < 175) {
+            state.cameraY += 175 - (newY + state.cameraY);
+          }
+
+          if (Math.abs(state.tilt) >= 1.0) {
+            state.collapsed = true;
+            showResult(false, pickRandom(FAIL_TITLES), pickRandom(SENRYU_FAIL), "精進<br>印");
+            return;
+          }
+          updateUI();
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      drawGameBackground(currentBg.id, ctx);
+      ctx.fillStyle = currentBg.id === "night" ? "#5a463c" : "#e8d7c3";
+      ctx.fillRect(0, BASE_Y + 68 + state.cameraY, W, 120);
+
+      // 土台＋積み上がったもっちまるずたち
+      ctx.save();
+      ctx.translate(state.playerX, BASE_Y + 72 + state.cameraY);
+      ctx.rotate(state.collapsed ? state.collapseAngle : state.tilt * 0.14);
+      ctx.translate(-state.playerX, -(BASE_Y + 72 + state.cameraY));
+      const baseDrawY = BASE_Y + state.cameraY;
+
+      if (mode === "soft") {
+        ctx.fillStyle = "#d8a86f";
+        ctx.beginPath();
+        ctx.moveTo(state.playerX - 34, baseDrawY);
+        ctx.lineTo(state.playerX + 34, baseDrawY);
+        ctx.lineTo(state.playerX, baseDrawY + 76);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "rgba(130, 210, 150, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(state.playerX - 36, baseDrawY + 4, 72, 66, [4, 4, 14, 14]);
+        ctx.fill();
+      }
+
+      for (const p of state.points) {
+        drawMocchiOnCanvas(ctx, state.playerX + p.offsetX, p.y + state.cameraY, p.r, p.mocchi);
+      }
+      ctx.restore();
+
+      // 落下中のもっちまるず
+      for (const f of state.falling) {
+        drawMocchiOnCanvas(ctx, f.x, f.y, f.r, f.mocchi);
+      }
+
+      // ノズル
+      ctx.fillStyle = "#dfd3c6";
+      ctx.fillRect(0, 10, W, 10);
+      ctx.fillStyle = "#b9aa9b";
+      ctx.beginPath();
+      ctx.roundRect(state.nozzleX - 28, 6, 56, 28, 8);
+      ctx.fill();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowLeft") keys.left = true;
+      if (e.code === "ArrowRight") keys.right = true;
+      if (e.code === "Space" && !e.repeat) {
+        e.preventDefault();
+        togglePouring();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft") keys.left = false;
+      if (e.code === "ArrowRight") keys.right = false;
+    });
+
+    function bindHold(btn, keyName) {
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys[keyName] = true; });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, () => keys[keyName] = false));
+    }
+    bindHold(leftBtn, "left");
+    bindHold(rightBtn, "right");
+    pourBtn.addEventListener("click", (e) => { e.preventDefault(); togglePouring(); });
+
+    finishBtn.addEventListener("click", () => {
+      if (!started || state.gameOver) return;
+      const cleared = state.heightCm >= getTargetHeight();
+      if (cleared) {
+        showResult(true, `STAGE ${currentStage} クリア！`, pickRandom(state.beauty >= 85 ? SENRYU_GREAT : SENRYU_GOOD), "極み<br>印");
+      } else {
+        showResult(false, "あと少し届かず！", "目標に\nもう少しだけ\n積もうかな", "惜しい<br>印");
+      }
+    });
+
+    nextStageBtn.addEventListener("click", () => {
+      currentStage += 1;
+      resetGame();
+    });
+    retryBtn.addEventListener("click", resetGame);
+    levelBtns.forEach((btn) => btn.addEventListener("click", () => {
+      currentLevelKey = btn.dataset.level;
+      currentStage = 1;
+      started = true;
+      startOverlay.classList.remove("show");
+      resetGame();
+    }));
+    modeBtns.forEach((btn) => btn.addEventListener("click", () => {
+      modeBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      mode = btn.dataset.mode;
+      resetGame();
+    }));
+
+    saveDex();
+    resetGame();
+    drawOpening();
+    loop();
+  </script>
+</body>
+</html>
